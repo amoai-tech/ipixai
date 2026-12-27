@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { startBrandAnalysisAction } from "@/app/app/brands/[brandId]/actions";
 import { Button } from "@/components/ui/button";
 import { OnboardingCard } from "./onboarding-card";
-import { MarketingScreen } from "./marketing/marketing-screen";
+import { MarketingStep } from "./marketing/marketing-step";
 import { StepIndicator } from "./step-indicator";
 import { ErrorState } from "@/components/ui/error-state";
 import { BrandDetailsQuestion } from "./questions/brand-details-question";
@@ -348,17 +348,48 @@ export function OnboardingForm({ userId, restored = false }: { userId: string; r
   const publicIdentity = draft.channelIdentities.public ?? "";
 
   if (restored && marketing !== null) {
-    return <div className="onboarding mx-auto grid w-full max-w-[var(--onboarding-card-width)] gap-6" aria-busy={busy}>
-      <StepIndicator screen={submitting ? 12 : marketing} />
-      <div ref={headingRegionRef} key={marketing}><MarketingScreen screen={marketing} /></div>
-      {submitError && <p role="alert" className="text-white">{submitError}</p>}
-      <div className="flex gap-3">
-        {marketing !== 1 && <Button variant="outline" disabled={busy} onClick={() => { if (marketing > 8) setMarketing(marketing - 1); else if (marketing === 3 || marketing === 6) { void runTransition(async () => { if (await moveTo(marketing === 3 ? "build-type" : "channels")) setMarketing(null); }); } else setMarketing(null); }}>Back</Button>}
-        <Button className="flex-1" disabled={busy} onClick={() => { if (marketing === 11) void runTransition(() => handleMaterialize()); else if (marketing >= 8) setMarketing(marketing + 1); else setMarketing(null); }}>{submitting ? "Creating…" : marketing === 11 ? "Create Brand" : "Continue"}</Button>
-      </div>
-    </div>;
+    return <MarketingStep screen={marketing} busy={busy} submitting={submitting}
+      error={submitError} headingRef={headingRegionRef}
+      onBack={() => {
+        if (marketing > 8) setMarketing(marketing - 1);
+        else if (marketing === 3 || marketing === 6) {
+          void runTransition(async () => {
+            if (await moveTo(marketing === 3 ? "build-type" : "channels")) setMarketing(null);
+          });
+        } else setMarketing(null);
+      }}
+      onContinue={() => {
+        if (marketing === 11) void runTransition(() => handleMaterialize());
+        else if (marketing >= 8) setMarketing(marketing + 1);
+        else setMarketing(null);
+      }} />;
   }
 
+  return <QuestionStep {...{ step, stepNumber, draft, busy, publicIdentity, headingRegionRef, updateDraft,
+    toggleChannel, submitError, restored, goBack, handleSkip, handleContinue, submitting, saveState, retrySave }} />;
+}
+
+type QuestionStepProps = {
+  step: OnboardingResumeStep;
+  stepNumber: number;
+  draft: LegacyDraftAnswers & OnboardingDraft;
+  busy: boolean;
+  publicIdentity: string;
+  headingRegionRef: React.Ref<HTMLDivElement>;
+  updateDraft: (patch: Partial<OnboardingDraft>) => void;
+  toggleChannel: (channel: OnboardingChannelId) => void;
+  submitError: string | null;
+  restored: boolean;
+  goBack: () => void | Promise<void>;
+  handleSkip: () => void | Promise<void>;
+  handleContinue: () => void | Promise<void>;
+  submitting: boolean;
+  saveState: SaveState;
+  retrySave: () => void;
+};
+
+function QuestionStep({ step, stepNumber, draft, busy, publicIdentity, headingRegionRef, updateDraft,
+  toggleChannel, submitError, restored, goBack, handleSkip, handleContinue, submitting, saveState, retrySave }: QuestionStepProps) {
   return (
     <div className="onboarding mx-auto grid w-full max-w-[var(--onboarding-card-width)] gap-6" data-testid="onboarding-form" aria-busy={busy}>
       <StepIndicator screen={[2, 4, 5, 7][stepNumber - 1]} />

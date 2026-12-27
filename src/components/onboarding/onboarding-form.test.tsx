@@ -608,7 +608,9 @@ describe("Restored marketing navigation", () => {
   it("resumes a saved question without replaying the welcome screen", async () => {
     supabaseMock = fakeSupabase(DRAFT_SESSION);
     render(<OnboardingForm restored userId={TEST_USER_ID} />);
-    expect((await screen.findByLabelText("Brand name") as HTMLInputElement).value).toBe("Maison Noir");
+    const nameInput = await screen.findByLabelText<HTMLInputElement>("Brand name");
+    const nameValue = nameInput.value;
+    expect(nameValue).toBe("Maison Noir");
     expect(screen.queryByRole("heading", { name: "Build your fashion brand with AI" })).toBeNull();
   });
 });

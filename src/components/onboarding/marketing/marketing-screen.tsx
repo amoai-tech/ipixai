@@ -24,48 +24,48 @@ type MarketingContent = {
   body: ReactNode;
 };
 
-const MARKETING_CONTENT: Record<number, MarketingContent> = {
-  1: {
+const MARKETING_CONTENT = new Map<number, MarketingContent>([
+  [1, {
     // The comp opened with "We've helped 10,000+ fashion brands launch". There is
     // no source for that number, so it says what the product does instead.
     heading: "Build your fashion brand with AI",
     subcopy:
       "Answer a few quick questions and iPix will create your Brand DNA, positioning, and personalized next steps.",
     body: <ProofTilesBody />,
-  },
-  3: {
+  }],
+  [3, {
     heading: "iPix builds your Brand DNA fast",
     subcopy: "Trained on top fashion houses — watch your identity score climb.",
     body: <ScoreComparisonBody />,
-  },
-  6: {
+  }],
+  [6, {
     heading: "“21 sales in the first hour!”",
     body: <TestimonialBody />,
-  },
-  8: {
+  }],
+  [8, {
     heading: "Turn your brand into cash flow with ads run by AI",
     subcopy: "Create, launch and optimize high-performing ads automatically — no team needed.",
     body: <PhoneAdBody />,
-  },
-  9: {
+  }],
+  [9, {
     heading: "Make your ad budget work smarter with AI",
     subcopy: "Test, learn and scale what works — so your money works harder.",
     body: <GoalsDashboardBody />,
-  },
-  10: {
+  }],
+  [10, {
     heading: "Go viral on socials and 10× your orders",
     subcopy: "iPix taps into social algorithms to turn attention into customers.",
     body: <SocialFunnelBody />,
-  },
-  11: {
+  }],
+  [11, {
     heading: "Go from clicks to sales in minutes, not weeks",
     subcopy: "Generate a full content pack in one click — test faster, grow sooner.",
     body: <ContentPackBody />,
-  },
-};
+  }],
+]);
 
 export function MarketingScreen({ screen }: { screen: number }) {
-  const content = MARKETING_CONTENT[screen];
+  const content = MARKETING_CONTENT.get(screen);
   if (!content) return null;
 
   return (
