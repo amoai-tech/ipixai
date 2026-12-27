@@ -372,12 +372,12 @@ export function OnboardingForm({ userId, restored = false }: { userId: string; r
 type QuestionStepProps = {
   step: OnboardingResumeStep;
   stepNumber: number;
-  draft: LegacyDraftAnswers & OnboardingDraft;
+  draft: OnboardingDraft;
   busy: boolean;
   publicIdentity: string;
   headingRegionRef: React.Ref<HTMLDivElement>;
-  updateDraft: (patch: Partial<OnboardingDraft>) => void;
-  toggleChannel: (channel: OnboardingChannelId) => void;
+  updateDraft: React.Dispatch<Partial<OnboardingDraft>>;
+  toggleChannel: React.Dispatch<OnboardingChannelId>;
   submitError: string | null;
   restored: boolean;
   goBack: () => void | Promise<void>;
