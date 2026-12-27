@@ -1,0 +1,20 @@
+src/components/onboarding/marketing/marketing-screen.tsx
+  h_d6ab5cbf015cfa 27-28,35-36,40-41,44-45,49-50,54-55,59-60,64-65,68
+src/components/onboarding/marketing/marketing-step.tsx
+  h_d6ab5cbf015cfa 1-30
+src/components/onboarding/onboarding-form.test.tsx
+  h_d6ab5cbf015cfa 611-613
+src/components/onboarding/onboarding-form.tsx
+  h_d6ab5cbf015cfa 9,351-365,368-392
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a55567893acc3933104a3473a8c3429abc88c957",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
