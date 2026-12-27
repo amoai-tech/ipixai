@@ -1,0 +1,26 @@
+src/app/onboarding.css
+  h_d6ab5cbf015cfa 1-12,33
+src/app/onboarding/page.tsx
+  h_d6ab5cbf015cfa 35-36,38
+src/components/onboarding/marketing/marketing-bodies.tsx
+  h_d6ab5cbf015cfa 18,22
+src/components/onboarding/marketing/marketing-screen.tsx
+  h_d6ab5cbf015cfa 67,82
+src/components/onboarding/marketing/marketing-step.tsx
+  h_d6ab5cbf015cfa 18,20-22,24,28
+src/components/onboarding/onboarding-form.tsx
+  h_d6ab5cbf015cfa 451
+src/components/onboarding/step-indicator.tsx
+  h_d6ab5cbf015cfa 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47f4be8de622728796ead92812b5995b421bc99c",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
