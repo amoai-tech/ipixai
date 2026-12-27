@@ -1,0 +1,23 @@
+src/components/onboarding/analysis-refresh.tsx
+  s_d0f497018e9467::t_b3383d87b1cf90 1-13
+src/components/onboarding/onboarding-form.test.tsx
+  s_d0f497018e9467::t_415651a4af6edd 604
+src/components/onboarding/onboarding-form.tsx
+  s_d0f497018e9467::t_f634db132eed86 320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "188d328e8287a1402e1e7d537d47b3034bbdd338",
+  "prompts": {},
+  "sessions": {
+    "s_d0f497018e9467": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10426cc9-f84e-4788-9cd3-68fa691cbf9b",
+        "model": "unknown"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
