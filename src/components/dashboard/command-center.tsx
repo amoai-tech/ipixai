@@ -21,6 +21,7 @@ type BrandsResult = { ok: true; brands: DashboardBrand[] } | { ok: false };
 type ShootsResult = { ok: true; shoots: DashboardShoot[] } | { ok: false };
 
 type Props = {
+  canCreateBrand?: boolean;
   brandsResult: BrandsResult;
   shootsResult: ShootsResult;
   /** shootId -> signed preview URL, from loadRecentWorkPreviews. A shoot
@@ -112,6 +113,7 @@ function HeroCard({
 export function CommandCenter({
   brandsResult,
   shootsResult,
+  canCreateBrand = false,
   recentWorkPreviews = new Map(),
   channelSpecs = new Map(),
 }: Props) {
@@ -163,8 +165,8 @@ export function CommandCenter({
             body="Brands your organization creates will show up here."
             icon={<Building2 aria-hidden />}
             action={
-              <Link href="/app/brands" className={styles.link}>
-                Go to Brands
+              <Link href={canCreateBrand ? "/app/brands/new" : "/app/brands"} className={styles.link}>
+                {canCreateBrand ? "Create Brand" : "Go to Brands"}
               </Link>
             }
           />

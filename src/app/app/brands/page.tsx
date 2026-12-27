@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 
 import { BrandsListWorkspace } from "@/components/brands/brands-list-workspace";
@@ -36,13 +38,15 @@ export default async function AppBrandsPage() {
   if (tenant.status === "needs_onboarding") redirect("/onboarding");
   if (tenant.status === "membership_conflict" || tenant.status === "lookup_failed") redirect("/login");
 
-  const [listResult, countResult] = await Promise.all([
+  const [listResult, countResult, permission] = await Promise.all([
     listBrandsForOrg(supabase, tenant.orgId),
     countOrgBrands(supabase, tenant.orgId),
+    supabase.rpc("is_org_editor_or_above", { p_org_id: tenant.orgId }),
   ]);
 
   return (
     <div className="p-8">
+      {!permission.error && permission.data === true && <Link className={buttonVariants()} href="/app/brands/new">+ Create Brand</Link>}
       <BrandsListWorkspace
         result={listResult}
         count={countResult.ok ? countResult.count : null}

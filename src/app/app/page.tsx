@@ -68,9 +68,10 @@ export default async function AppHomePage() {
 
   // Independent reads: brands and the trusted brand-id scope for shoots
   // don't depend on each other, so run them together rather than in series.
-  const [brandsResult, trustedBrandIdsResult] = await Promise.all([
+  const [brandsResult, trustedBrandIdsResult, brandPermission] = await Promise.all([
     loadOrgBrands(supabase, tenant.orgId),
     loadTrustedBrandIds(supabase, tenant.orgId),
+    supabase.rpc("is_org_editor_or_above", { p_org_id: tenant.orgId }),
   ]);
   // Real, hero-brand-scoped "recent production" — deliberately NOT
   // resolveHeroContext's old array-scan over the (org-wide, capped)
@@ -145,6 +146,7 @@ export default async function AppHomePage() {
         />
       )}
       <CommandCenter
+        canCreateBrand={!brandPermission.error && brandPermission.data === true}
         brandsResult={brandsResult}
         shootsResult={shootsResult}
         recentWorkPreviews={recentWorkPreviews}

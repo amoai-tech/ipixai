@@ -64,6 +64,17 @@ describe("CommandCenter", () => {
     expect(screen.getByText("No brands yet")).toBeDefined();
   });
 
+  it("offers Create Brand to authorized members in the empty state", () => {
+    render(<CommandCenter brandsResult={BRANDS_EMPTY} shootsResult={SHOOTS_EMPTY} canCreateBrand />);
+    expect(screen.getByRole("link", { name: "Create Brand" }).getAttribute("href")).toBe("/app/brands/new");
+  });
+
+  it("keeps the ordinary Brands link for unauthorized members", () => {
+    render(<CommandCenter brandsResult={BRANDS_EMPTY} shootsResult={SHOOTS_EMPTY} canCreateBrand={false} />);
+    expect(screen.queryByRole("link", { name: "Create Brand" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Go to Brands" }).getAttribute("href")).toBe("/app/brands");
+  });
+
   it("links each brand card to /app/brands", () => {
     render(<CommandCenter brandsResult={BRANDS_OK} shootsResult={SHOOTS_OK} />);
     // "Brand Alpha" also appears in the hero card — scope to the list.
