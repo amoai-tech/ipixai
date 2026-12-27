@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 
 import { startBrandAnalysisAction } from "@/app/app/brands/[brandId]/actions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { OnboardingCard } from "./onboarding-card";
+import { MarketingStep } from "./marketing/marketing-step";
+import { StepIndicator } from "./step-indicator";
 import { ErrorState } from "@/components/ui/error-state";
 import { BrandDetailsQuestion } from "./questions/brand-details-question";
 import { BuildTypeQuestion } from "./questions/build-type-question";
@@ -75,8 +77,9 @@ async function handoffBrandAnalysis(brandId: string): Promise<void> {
   }
 }
 
-export function OnboardingForm({ userId }: { userId: string }) {
+export function OnboardingForm({ userId, restored = false }: { userId: string; restored?: boolean }) {
   const router = useRouter();
+  const [marketing, setMarketing] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<LegacyDraftAnswers & OnboardingDraft>(() => ({ ...EMPTY_V2_DRAFT }));
@@ -169,6 +172,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
           : migrateLegacyDraftToV2(parsed, initialStep);
         setDraft(migratedDraft);
         setStep(initialStep);
+        if (restored && initialStep === "build-type") setMarketing(1);
         setLoading(false);
       } catch (error) {
         if (cancelled) return;
@@ -181,7 +185,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
       cancelled = true;
       if (saveTimerRef.current != null) clearTimeout(saveTimerRef.current);
     };
-  }, [router, userId]);
+  }, [router, userId, restored]);
 
   useEffect(() => {
     if (loading) return;
@@ -189,7 +193,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
     if (!heading) return;
     heading.tabIndex = -1;
     heading.focus();
-  }, [loading, step]);
+  }, [loading, step, marketing]);
 
   const updateDraft = useCallback(
     (patch: Partial<LegacyDraftAnswers>) => {
@@ -232,10 +236,11 @@ export function OnboardingForm({ userId }: { userId: string }) {
   const goBack = useCallback(async () => {
     await runTransition(async () => {
       const index = STEP_ORDER.indexOf(step);
-      if (index <= 0) return;
+      if (index <= 0) { if (restored) setMarketing(1); return; }
+      if (restored && (index === 1 || index === 3)) { setMarketing(index === 1 ? 3 : 6); return; }
       await moveTo(STEP_ORDER[index - 1]);
     });
-  }, [moveTo, runTransition, step]);
+  }, [moveTo, runTransition, step, restored]);
 
   const retrySave = useCallback(() => {
     void flushSave();
@@ -254,7 +259,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
   async function handleContinue() {
     await runTransition(async () => {
       if (step === "build-type") {
-        await moveTo("brand-details");
+        if (await moveTo("brand-details") && restored) setMarketing(3);
         return;
       }
       if (step === "brand-details") {
@@ -267,21 +272,21 @@ export function OnboardingForm({ userId }: { userId: string }) {
         return;
       }
       if (step === "channels") {
-        await moveTo("growth-preference");
+        if (await moveTo("growth-preference") && restored) setMarketing(6);
         return;
       }
-      await handleMaterialize();
+      if (restored) { if (await moveTo("growth-preference")) setMarketing(8); } else await handleMaterialize();
     });
   }
 
   async function handleSkip() {
     await runTransition(async () => {
       if (step === "build-type") {
-        await moveTo("brand-details", { buildType: null });
+        if (await moveTo("brand-details", { buildType: null }) && restored) setMarketing(3);
         return;
       }
       if (step === "growth-preference") {
-        await handleMaterialize({ growthPreference: null });
+        if (restored) { if (await moveTo("growth-preference", { growthPreference: null })) setMarketing(8); } else await handleMaterialize({ growthPreference: null });
       }
     });
   }
@@ -342,21 +347,53 @@ export function OnboardingForm({ userId }: { userId: string }) {
   const stepNumber = currentIndex >= 0 ? currentIndex + 1 : 4;
   const publicIdentity = draft.channelIdentities.public ?? "";
 
+  if (restored && marketing !== null) {
+    return <MarketingStep screen={marketing} busy={busy} submitting={submitting}
+      error={submitError} headingRef={headingRegionRef}
+      onBack={() => {
+        if (marketing > 8) setMarketing(marketing - 1);
+        else if (marketing === 3 || marketing === 6) {
+          void runTransition(async () => {
+            if (await moveTo(marketing === 3 ? "build-type" : "channels")) setMarketing(null);
+          });
+        } else setMarketing(null);
+      }}
+      onContinue={() => {
+        if (marketing === 11) void runTransition(() => handleMaterialize());
+        else if (marketing >= 8) setMarketing(marketing + 1);
+        else setMarketing(null);
+      }} />;
+  }
+
+  return <QuestionStep {...{ step, stepNumber, draft, busy, publicIdentity, headingRegionRef, updateDraft,
+    toggleChannel, submitError, restored, goBack, handleSkip, handleContinue, submitting, saveState, retrySave }} />;
+}
+
+type QuestionStepProps = {
+  step: OnboardingResumeStep;
+  stepNumber: number;
+  draft: OnboardingDraft;
+  busy: boolean;
+  publicIdentity: string;
+  headingRegionRef: React.Ref<HTMLDivElement>;
+  updateDraft: React.Dispatch<Partial<OnboardingDraft>>;
+  toggleChannel: React.Dispatch<OnboardingChannelId>;
+  submitError: string | null;
+  restored: boolean;
+  goBack: () => void | Promise<void>;
+  handleSkip: () => void | Promise<void>;
+  handleContinue: () => void | Promise<void>;
+  submitting: boolean;
+  saveState: SaveState;
+  retrySave: () => void;
+};
+
+function QuestionStep({ step, stepNumber, draft, busy, publicIdentity, headingRegionRef, updateDraft,
+  toggleChannel, submitError, restored, goBack, handleSkip, handleContinue, submitting, saveState, retrySave }: QuestionStepProps) {
   return (
-    <Card className="mx-auto w-full max-w-xl" data-testid="onboarding-form" aria-busy={busy}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
-          <span>iPix onboarding</span>
-          <span>Step {stepNumber} of 4</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--muted)]" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-[var(--primary)] transition-[width]"
-            style={{ width: `${stepNumber * 25}%` }}
-          />
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-6">
+    <div className="onboarding mx-auto grid w-full max-w-[var(--onboarding-card-width)] gap-6" data-testid="onboarding-form" aria-busy={busy}>
+      <StepIndicator screen={[2, 4, 5, 7][stepNumber - 1]} />
+      <OnboardingCard className="grid gap-6">
         <div ref={headingRegionRef} key={step}>
           {step === "build-type" ? (
             <BuildTypeQuestion
@@ -401,7 +438,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
         ) : null}
 
         <div className="flex flex-wrap items-center gap-3">
-          {step !== "build-type" ? (
+          {(restored || step !== "build-type") ? (
             <Button type="button" variant="outline" onClick={() => void goBack()} disabled={busy}>
               Back
             </Button>
@@ -412,7 +449,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
             </Button>
           ) : null}
           <Button type="button" onClick={() => void handleContinue()} disabled={busy} className="ml-auto">
-            {submitting ? "Creating…" : step === "growth-preference" ? "Create Brand" : "Continue"}
+            {submitting ? "Creating…" : step === "growth-preference" && !restored ? "Create Brand" : "Continue"}
           </Button>
         </div>
         <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]" aria-live="polite">
@@ -426,7 +463,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
             </>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </OnboardingCard>
+    </div>
   );
 }

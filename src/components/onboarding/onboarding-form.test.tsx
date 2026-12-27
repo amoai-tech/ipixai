@@ -568,3 +568,49 @@ describe("OnboardingForm — IPI-1260 four-question flow", () => {
   });
 
 });
+
+describe("Restored marketing navigation", () => {
+  it("visits all seven marketing screens and creates the brand only after the final confirmation", async () => {
+    supabaseMock = fakeSupabase({ ...DRAFT_SESSION, draft_answers: { ...DRAFT_SESSION.draft_answers, resumeStep: "build-type", brandName: "" } });
+    render(<OnboardingForm restored userId={TEST_USER_ID} />);
+    const next = () => fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByRole("heading", { name: "Build your fashion brand with AI" });
+    next();
+    await screen.findByRole("heading", { name: "What are you building?" });
+    fireEvent.click(screen.getByLabelText("Fashion brand"));
+    next();
+    await screen.findByRole("heading", { name: "iPix builds your Brand DNA fast" });
+    next();
+    await screen.findByLabelText("Brand name");
+    fireEvent.change(screen.getByLabelText("Brand name"), { target: { value: "Maison Noir" } });
+    next();
+    await screen.findByRole("heading", { name: "Where is your Brand active?" });
+    next();
+    await screen.findByRole("heading", { name: /21 sales/ });
+    next();
+    await screen.findByRole("heading", { name: "How do you want to grow?" });
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    await screen.findByRole("heading", { name: /Turn your brand/ });
+    next();
+    await screen.findByRole("heading", { name: /Make your ad budget/ });
+    next();
+    await screen.findByRole("heading", { name: /Go viral/ });
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    await screen.findByRole("heading", { name: /Make your ad budget/ });
+    next(); next();
+    await screen.findByRole("heading", { name: /Go from clicks/ });
+    expect(supabaseMock.rpc).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Create Brand" }));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/app/brands/44444444-4444-4444-4444-444444444444"));
+    expect(supabaseMock.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("resumes a saved question without replaying the welcome screen", async () => {
+    supabaseMock = fakeSupabase(DRAFT_SESSION);
+    render(<OnboardingForm restored userId={TEST_USER_ID} />);
+    const nameInput = await screen.findByLabelText<HTMLInputElement>("Brand name");
+    const nameValue = nameInput.value;
+    expect(nameValue).toBe("Maison Noir");
+    expect(screen.queryByRole("heading", { name: "Build your fashion brand with AI" })).toBeNull();
+  });
+});
