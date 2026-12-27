@@ -1,0 +1,20 @@
+src/app/onboarding/complete/[brandId]/page.tsx
+  h_d6ab5cbf015cfa 30-32
+src/components/brand/brand-dna-review-card.test.tsx
+  h_d6ab5cbf015cfa 20,28,62-75
+src/components/brand/brand-dna-review-card.tsx
+  h_d6ab5cbf015cfa 101,111,125-128
+src/components/onboarding/analysis-refresh.tsx
+  h_d6ab5cbf015cfa 10,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a7f217b21aeecb2a7dc1ad2f8197565f2077b67f",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
