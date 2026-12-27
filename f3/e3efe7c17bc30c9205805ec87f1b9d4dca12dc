@@ -1,0 +1,16 @@
+src/lib/onboarding/navigation.test.ts
+  h_d6ab5cbf015cfa 1-11
+src/lib/onboarding/navigation.ts
+  h_d6ab5cbf015cfa 71,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f3e3efe7c17bc30c9205805ec87f1b9d4dca12dc",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
