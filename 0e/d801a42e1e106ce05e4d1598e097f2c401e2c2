@@ -1,0 +1,26 @@
+src/app/app/brands/[brandId]/actions.ts
+  h_d6ab5cbf015cfa 24
+src/app/app/brands/[brandId]/page.tsx
+  h_d6ab5cbf015cfa 96
+src/app/onboarding/complete/[brandId]/page.tsx
+  h_d6ab5cbf015cfa 35
+src/components/brand/brand-dna-review-card.test.tsx
+  h_d6ab5cbf015cfa 68-93
+src/components/brand/brand-dna-review-card.tsx
+  h_d6ab5cbf015cfa 117-118,128-133,201-203,214
+src/components/onboarding/completion-presentation.tsx
+  h_d6ab5cbf015cfa 33
+src/mastra/tools/brand-intelligence.ts
+  h_d6ab5cbf015cfa 172,187,298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ed801a42e1e106ce05e4d1598e097f2c401e2c2",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
