@@ -1,0 +1,22 @@
+src/app/app/brands/new/actions.ts
+  h_d6ab5cbf015cfa 12-14,17
+src/app/app/brands/new/brand-form.tsx
+  h_d6ab5cbf015cfa 7,12
+src/app/app/brands/new/page.tsx
+  h_d6ab5cbf015cfa 14
+src/lib/brand/create-brand.test.ts
+  h_d6ab5cbf015cfa 7-11,13-14,24-25,35,50-53
+src/lib/brand/create-brand.ts
+  h_d6ab5cbf015cfa 6,9,18-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "18179d1d45faceddd71ec2227b4d007d8f7d40c7",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
