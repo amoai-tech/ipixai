@@ -185,6 +185,44 @@ function workflowRecoveryResult(decidedApproved: boolean, detail: string) {
   };
 }
 
+async function reconcileApprovalWorkflow(runId: string, decidedApproved: boolean): Promise<z.infer<typeof ApproveDraftOutputSchema>> {
+  const { getMastra } = await import("@/mastra/runtime");
+  const workflow = getMastra().getWorkflow("brand-intelligence");
+
+  let runState: Awaited<ReturnType<typeof workflow.getWorkflowRunById>>;
+  try {
+    runState = await workflow.getWorkflowRunById(runId);
+  } catch (stateError) {
+    return workflowRecoveryResult(
+      decidedApproved,
+      stateError instanceof Error ? stateError.message : "could not read workflow state",
+    );
+  }
+
+  if (runState?.status === "suspended") {
+    try {
+      const run = await workflow.createRun({ runId });
+      const resumeResult = await run.resume({
+        resumeData: { approved: decidedApproved },
+        step: "saveDraftAndWait",
+      });
+      if (resumeResult.status !== "success") {
+        return workflowRecoveryResult(decidedApproved, resumeResult.status);
+      }
+    } catch (resumeError) {
+      return workflowRecoveryResult(decidedApproved, resumeError instanceof Error ? resumeError.message : "resume failed");
+    }
+  }
+
+  return {
+    ok: true,
+    approved: decidedApproved,
+    message: decidedApproved
+      ? "Draft approved. Brand profile will update shortly."
+      : "Draft rejected. You can trigger a new analysis when ready.",
+  };
+}
+
 export const approveDraft = createTool({
   id: "approveDraft",
   description:
@@ -307,41 +345,7 @@ export const approveDraft = createTool({
     //     way.
 
 
-    const { getMastra } = await import("@/mastra/runtime");
-    const workflow = getMastra().getWorkflow("brand-intelligence");
-
-    let runState: Awaited<ReturnType<typeof workflow.getWorkflowRunById>>;
-    try {
-      runState = await workflow.getWorkflowRunById(runId);
-    } catch (stateError) {
-      return workflowRecoveryResult(
-        decidedApproved,
-        stateError instanceof Error ? stateError.message : "could not read workflow state",
-      );
-    }
-
-    if (runState?.status === "suspended") {
-      try {
-        const run = await workflow.createRun({ runId });
-        const resumeResult = await run.resume({
-          resumeData: { approved: decidedApproved },
-          step: "saveDraftAndWait",
-        });
-        if (resumeResult.status !== "success") {
-          return workflowRecoveryResult(decidedApproved, resumeResult.status);
-        }
-      } catch (resumeError) {
-        return workflowRecoveryResult(decidedApproved, resumeError instanceof Error ? resumeError.message : "resume failed");
-      }
-    }
-
-    return {
-      ok: true,
-      approved: decidedApproved,
-      message: decidedApproved
-        ? "Draft approved. Brand profile will update shortly."
-        : "Draft rejected. You can trigger a new analysis when ready.",
-    };
+    return reconcileApprovalWorkflow(runId, decidedApproved);
   },
 });
 
