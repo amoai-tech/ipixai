@@ -1,0 +1,14 @@
+src/components/dashboard/command-center.test.tsx
+  h_d6ab5cbf015cfa 67-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d52c0b6144eb315ecb7887d6f1bbce610884dce1",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
