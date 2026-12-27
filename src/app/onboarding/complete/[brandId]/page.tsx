@@ -1,0 +1,37 @@
+import '../../../onboarding.css';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { BrandDNAReviewCard } from '@/components/brand/brand-dna-review-card';
+import { InvalidDraftErrorState } from '@/components/brand/invalid-draft-error-state';
+import { StartAnalysisButton } from '@/components/brand/start-analysis-button';
+import { CompletionPresentation } from '@/components/onboarding/completion-presentation';
+import { appWorkspaceDependencies, requireResolvedAppWorkspace } from '@/lib/auth/app-shell';
+import { loadBrandDetail } from '@/lib/brand/get-brand-detail';
+import { isDatabaseUuid } from '@/lib/database-uuid';
+import { selectBrandDetailView } from '@/app/app/brands/[brandId]/select-view';
+import { AnalysisRefresh } from '@/components/onboarding/analysis-refresh';
+
+export default async function OnboardingCompletionPage({params}: {params: Promise<{brandId:string}>}) {
+  const operator = await requireResolvedAppWorkspace(appWorkspaceDependencies);
+  const {brandId} = await params;
+  if (!isDatabaseUuid(brandId)) notFound();
+  const supabase = await appWorkspaceDependencies.getServerClient();
+  if (!supabase) throw new Error('Workspace unavailable');
+  const result = await loadBrandDetail(supabase, brandId);
+  if (result.status === 'not_found') notFound();
+  if (result.status !== 'found') throw new Error('Unable to load brand');
+  const {detail} = result;
+  const {data: membership, error} = await supabase.from('org_members').select('role').eq('org_id',detail.orgId).eq('user_id',operator.id).maybeSingle();
+  if (error || !membership) notFound();
+  const canDecide = membership.role === 'owner' || membership.role === 'editor';
+  const view = selectBrandDetailView(detail);
+  const review = view === 'review' || view === 'approved' || view === 'parse_error';
+  return <CompletionPresentation detail={detail} review={review}>
+      {view === 'review' && detail.draft && detail.draftHash && <BrandDNAReviewCard brandId={detail.id} draft={detail.draft} draftHash={detail.draftHash} draftScores={detail.draftScores} canDecide={canDecide}/>}
+      {view === 'parse_error' && detail.draftHash && <InvalidDraftErrorState brandId={detail.id} draftHash={detail.draftHash}/>}
+      {view === 'approved' && <p role="status">Your Brand DNA has been approved.</p>}
+      {view === 'running' && <><p role="status">Analysis in progress: {detail.intakeStatus.replace(/_/g,' ')}</p><AnalysisRefresh/></>}
+      {(view === 'failed' || view === 'no_analysis') && <><p>{view === 'failed' ? 'Analysis did not complete.' : detail.brandUrl ? 'Analysis has not started yet.' : 'Add a website in Brand Details to start analysis.'}</p>{canDecide && detail.brandUrl && <StartAnalysisButton brandId={detail.id} label={view === 'failed' ? 'Retry analysis' : 'Start analysis'}/>}</>}
+      <Link className="onboarding-completion-link" href={`/app/brands/${detail.id}`}>{view === 'approved' ? 'Continue to Brand Details' : 'Continue to Brand Details without approving'}</Link>
+  </CompletionPresentation>;
+}

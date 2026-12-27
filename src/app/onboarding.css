@@ -46,3 +46,27 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Final screens: original HTML layout, durable workflow state only. */
+.onboarding-completion-12::before { display: none; }
+.onboarding-completion-12 { background: #000; color: #fff; }
+.onboarding-completion-13::before { inset: 0; width: 100%; height: 100%; transform: none; border-radius: 0; mask-image: none; background: linear-gradient(#0008,#0008), url('/onboarding/12-fashionos.jpeg') center / cover; }
+.onboarding-analysis-panel { width: 100%; max-width: 560px; color: #fff; }
+.onboarding-analysis-panel h1 { text-align: center; font-size: 30px; line-height: 1.2; font-weight: 800; margin: 0 0 36px; }
+.onboarding-analysis-stages { display: grid; gap: 16px; max-width: 340px; margin: 0 auto; font-size: 14px; }
+.onboarding-analysis-stages li { display: flex; gap: 12px; align-items: center; color: #aaa; }
+.onboarding-analysis-stages li[data-state='done'], .onboarding-analysis-stages li[data-state='current'] { color: #16e07d; }
+.onboarding-analysis-stages li span:first-child { width: 18px; flex-shrink: 0; text-align: center; }
+.onboarding-analysis-meter { height: 3px; background: #2a2a2a; overflow: hidden; border-radius: 3px; margin: 40px 0 12px; }
+.onboarding-analysis-meter::after { content: ''; display: block; width: 30%; height: 100%; background: #16e07d; animation: onboarding-analysis-sweep 2s ease-in-out infinite alternate; }
+@keyframes onboarding-analysis-sweep { from { transform: translateX(0); } to { transform: translateX(230%); } }
+@media (prefers-reduced-motion: reduce) { .onboarding-analysis-meter::after { animation: none; } }
+.onboarding-payoff-title { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.onboarding-payoff-meta { font-size: 12px; color: #666; margin: 8px 0 18px; }
+.onboarding-score-list { display: grid; gap: 13px; padding: 14px 0; border-top: 1px solid #ececec; }
+.onboarding-score-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,110px) 30px; align-items: center; gap: 12px; font-size: 13px; overflow-wrap: anywhere; }
+.onboarding-score-row strong { text-align: right; }
+.onboarding-score-track { height: 7px; background: #f0f0f0; border-radius: 7px; overflow: hidden; }
+.onboarding-score-track div { height: 100%; background: #0a0a0a; border-radius: 7px; }
+.onboarding-completion-link { display: block; text-align: center; margin-top: 24px; text-decoration: underline; overflow-wrap: anywhere; }
+.onboarding-completion-13 [data-testid='onboarding-card'] { overflow-wrap: anywhere; }

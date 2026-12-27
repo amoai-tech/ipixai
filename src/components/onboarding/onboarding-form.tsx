@@ -317,7 +317,7 @@ export function OnboardingForm({ userId, restored = false }: { userId: string; r
       const key = getOrCreateOnboardingIdempotencyKey(asOnboardingUserId(userId));
       const created = await materializeOnboarding(supabase, finalDraft, { idempotencyKey: key });
       if (finalDraft.websiteUrl.trim()) await handoffBrandAnalysis(created.brandId);
-      router.replace(`/app/brands/${created.brandId}`);
+      router.replace(restored ? `/onboarding/complete/${created.brandId}` : `/app/brands/${created.brandId}`);
       return;
     } catch (error) {
       try {
