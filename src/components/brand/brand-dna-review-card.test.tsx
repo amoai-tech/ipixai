@@ -65,6 +65,32 @@ describe("BrandDNAReviewCard", () => {
     await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
+  it("does not navigate after failed onboarding approval", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:false, message:"Approval failed"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await screen.findByText("Approval failed");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+  it("refreshes instead of navigating when approval recovers a recorded rejection", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:true, approved:false, message:"Rejected"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await vi.waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+  it("preserves recovery status and retries the recorded decision before navigating", async () => {
+    mocks.decideBrandDraft.mockResolvedValueOnce({ok:true, approved:true, recoveryRequired:true, message:"Workflow needs retry"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await screen.findByText("Workflow needs retry");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name:/retry workflow update/i}));
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
+    expect(mocks.decideBrandDraft).toHaveBeenLastCalledWith(BRAND_ID,DRAFT_HASH,true);
+  });
   it("keeps onboarding rejection on the current page", async () => {
     mocks.decideBrandDraft.mockResolvedValue({ok:true, approved:false, message:"Rejected"});
     render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);

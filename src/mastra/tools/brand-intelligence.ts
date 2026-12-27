@@ -169,6 +169,7 @@ export const ApproveDraftInputSchema = z.object({
 export const ApproveDraftOutputSchema = z.object({
   ok: z.boolean(),
   approved: z.boolean(),
+  recoveryRequired: z.boolean().optional(),
   message: z.string(),
 });
 
@@ -183,7 +184,7 @@ export const approveDraft = createTool({
   execute: async (
     inputData,
     { requestContext },
-  ): Promise<{ ok: boolean; approved: boolean; message: string }> => {
+  ): Promise<{ ok: boolean; approved: boolean; message: string; recoveryRequired?: boolean }> => {
     const { brandId, draftHash, approved } = inputData;
     const accessToken = requireAccessToken(requestContext);
     const config = requireSupabaseConfig();
@@ -294,6 +295,7 @@ export const approveDraft = createTool({
     //     way.
     const notFinished = (detail: string) => ({
       ok: true,
+      recoveryRequired: true,
       approved: decidedApproved,
       message:
         (decidedApproved ? "Draft approved" : "Draft rejected") +

@@ -114,6 +114,8 @@ export function BrandDNAReviewCard({
   const [isPending, startTransition] = useTransition();
   const [banner, setBanner] = useState<{ kind: "error" | "info"; text: string } | null>(null);
 
+  const [recoveryDecision, setRecoveryDecision] = useState<boolean | null>(null);
+
   function decide(approved: boolean) {
     setBanner(null);
     startTransition(async () => {
@@ -123,7 +125,12 @@ export function BrandDNAReviewCard({
       // the operator sees why; a committed decision (ok:true) refreshes
       // so the page re-renders from the now-current durable Brand state.
       if (result.ok) {
-        if (approved && returnToDashboard) router.replace("/app");
+        if (result.recoveryRequired && typeof result.approved === "boolean") {
+          setRecoveryDecision(result.approved);
+          return;
+        }
+        setRecoveryDecision(null);
+        if (result.approved === true && returnToDashboard) router.replace("/app");
         else router.refresh();
       }
     });
@@ -191,6 +198,9 @@ export function BrandDNAReviewCard({
         <ScoresBlock scores={draftScores} />
       </CardContent>
       <CardFooter className="flex flex-wrap items-center gap-2">
+        {recoveryDecision !== null ? (
+          <Button onClick={() => { decide(recoveryDecision); }} disabled={isPending || !canDecide}>Retry workflow update</Button>
+        ) : <>
         <Button onClick={() => decide(true)} disabled={isPending || !canDecide}>
           {isPending ? "Submitting…" : "Approve"}
         </Button>
@@ -201,6 +211,7 @@ export function BrandDNAReviewCard({
         >
           Reject
         </Button>
+        </>}
         {!canDecide && (
           <p className="text-xs text-[var(--muted-foreground)]">
             Only editors and owners can approve or reject this draft.

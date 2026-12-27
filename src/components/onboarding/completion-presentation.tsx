@@ -30,7 +30,7 @@ export function CompletionPresentation({detail, review, children}: {detail: Bran
         </OnboardingCard>
       ) : (
         <section className="onboarding-analysis-panel">
-          <h1>Building your Brand DNA profile</h1>
+          <h1>{detail.intakeStatus === 'failed' ? 'Brand DNA analysis did not complete' : stage >= 0 ? 'Building your Brand DNA profile' : 'Brand DNA analysis has not started'}</h1>
           {stage >= 0 && <>
             <ol className="onboarding-analysis-stages" aria-label="Analysis stages">
               {stages.map(([status,label],i)=><li key={status} data-state={i<stage?'done':i===stage?'current':'pending'}><span aria-hidden="true">{i<stage?'✓':i===stage?'●':'○'}</span><span>{label}</span></li>)}
