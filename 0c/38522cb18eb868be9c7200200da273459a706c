@@ -1,0 +1,21 @@
+src/app/onboarding.css
+  s_d0f497018e9467::t_451f109c46eae1 1-65
+src/app/onboarding/page.tsx
+  s_d0f497018e9467::t_1e72fbe3bf3c9a 1,35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c38522cb18eb868be9c7200200da273459a706c",
+  "prompts": {},
+  "sessions": {
+    "s_d0f497018e9467": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10426cc9-f84e-4788-9cd3-68fa691cbf9b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
