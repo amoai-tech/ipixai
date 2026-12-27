@@ -98,6 +98,7 @@ export function BrandDNAReviewCard({
   draftHash,
   draftScores,
   canDecide,
+  returnToDashboard = false,
 }: {
   brandId: string;
   draft: BrandProfile;
@@ -107,6 +108,7 @@ export function BrandDNAReviewCard({
    *  (the real authorization boundary); this only hides/disables the
    *  controls so a viewer isn't shown actions that will fail. */
   canDecide: boolean;
+  returnToDashboard?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -120,7 +122,10 @@ export function BrandDNAReviewCard({
       // STALE_DRAFT / FORBIDDEN / etc. leave this exact card in place so
       // the operator sees why; a committed decision (ok:true) refreshes
       // so the page re-renders from the now-current durable Brand state.
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        if (approved && returnToDashboard) router.replace("/app");
+        else router.refresh();
+      }
     });
   }
 

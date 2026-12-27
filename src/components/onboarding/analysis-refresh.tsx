@@ -7,7 +7,7 @@ export function AnalysisRefresh() {
   const router = useRouter();
   useEffect(() => {
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') router.refresh(); }, 5000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearInterval(timer); };
   }, [router]);
-  return <button type="button" className="mt-4 underline" onClick={() => router.refresh()}>Refresh status</button>;
+  return <button type="button" className="mt-4 underline" onClick={() => { router.refresh(); }}>Refresh status</button>;
 }

@@ -27,8 +27,9 @@ export default async function OnboardingCompletionPage({params}: {params: Promis
   const view = selectBrandDetailView(detail);
   const review = view === 'review' || view === 'approved' || view === 'parse_error';
   return <CompletionPresentation detail={detail} review={review}>
-      {view === 'review' && detail.draft && detail.draftHash && <BrandDNAReviewCard brandId={detail.id} draft={detail.draft} draftHash={detail.draftHash} draftScores={detail.draftScores} canDecide={canDecide}/>}
-      {view === 'parse_error' && detail.draftHash && <InvalidDraftErrorState brandId={detail.id} draftHash={detail.draftHash}/>}
+      {view === 'review' && detail.draft && detail.draftHash && <BrandDNAReviewCard brandId={detail.id} draft={detail.draft} draftHash={detail.draftHash} draftScores={detail.draftScores} canDecide={canDecide} returnToDashboard/>}
+      {view === 'parse_error' && !canDecide && <p>This draft cannot be displayed. Ask an editor or owner to clear it.</p>}
+      {view === 'parse_error' && canDecide && detail.draftHash && <InvalidDraftErrorState brandId={detail.id} draftHash={detail.draftHash}/>}
       {view === 'approved' && <p role="status">Your Brand DNA has been approved.</p>}
       {view === 'running' && <><p role="status">Analysis in progress: {detail.intakeStatus.replace(/_/g,' ')}</p><AnalysisRefresh/></>}
       {(view === 'failed' || view === 'no_analysis') && <><p>{view === 'failed' ? 'Analysis did not complete.' : detail.brandUrl ? 'Analysis has not started yet.' : 'Add a website in Brand Details to start analysis.'}</p>{canDecide && detail.brandUrl && <StartAnalysisButton brandId={detail.id} label={view === 'failed' ? 'Retry analysis' : 'Start analysis'}/>}</>}

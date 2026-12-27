@@ -17,6 +17,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 const mocks = vi.hoisted(() => ({
   decideBrandDraft: vi.fn(),
   refresh: vi.fn(),
+  replace: vi.fn(),
 }));
 
 vi.mock("@/app/app/brands/[brandId]/actions", () => ({
@@ -24,7 +25,7 @@ vi.mock("@/app/app/brands/[brandId]/actions", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: mocks.refresh }),
+  useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace }),
 }));
 
 // StatusChip pulls in a CSS Module; PostCSS isn't configured for this test
@@ -58,6 +59,20 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("BrandDNAReviewCard", () => {
+  it("opens dashboard only after successful onboarding approval", async () => {
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: /approve/i }));
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+  it("keeps onboarding rejection on the current page", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:true, approved:false, message:"Rejected"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: /reject/i }));
+    await vi.waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
   it("CRITICAL: renders no Regenerate/start-analysis action — the workflow's claim guard rejects a new run while intake_status='draft_ready' (the status this card is shown for), so a one-click regenerate here would always silently fail", () => {
     render(
       <BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide />,
