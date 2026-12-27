@@ -1,0 +1,14 @@
+src/app/app/brands/new/brand-form.tsx
+  h_d6ab5cbf015cfa 12-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f01b31b5b0958461b2b17a8e1e78277cd7566c8e",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
