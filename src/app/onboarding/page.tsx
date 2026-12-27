@@ -1,3 +1,4 @@
+import "../onboarding.css";
 import { redirect } from "next/navigation";
 
 import { SignOutForm } from "@/components/auth/sign-out-form";
@@ -31,8 +32,8 @@ export default async function OnboardingPage() {
     }
   }
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <OnboardingForm userId={operator.id} />
+    <div className="onboarding flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--onboarding-bg)] p-4 sm:p-8">
+      <OnboardingForm restored userId={operator.id} />
       <SignOutForm />
     </div>
   );
