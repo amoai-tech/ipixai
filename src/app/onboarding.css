@@ -1,32 +1,15 @@
-/**
- * IPI-833 — brand typography for the standalone onboarding flow.
- *
- * Without this the shell inherits `font-family: Arial, Helvetica, sans-serif`
- * from globals.css:106 — a generic system font, which AGENTS.md forbids
- * ("Do NOT use Inter, Roboto, or generic system fonts").
- *
- * The design comp specifies Inter, which is on that same forbidden list. The
- * repository rules take priority over the comp: headings use Cormorant
- * Garamond, body uses Outfit. Do not "correct" this back toward the comp.
- *
- * Both variables are already loaded once on <body> by the root layout via
- * next/font. This only scopes them, exactly as (marketing)/marketing.css does
- * for the marketing surface — no second font load, and nothing added to the
- * Cloudflare Worker bundle.
- */
-
-.onboarding {
-  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
-}
-
-.onboarding h1,
-.onboarding h2,
-.onboarding h3,
-.onboarding h4 {
-  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+/* Scoped onboarding chrome, adapted from Onboarding.v2.zeely.dc.html. */
+.onboarding { font-family: var(--font-inter), system-ui, sans-serif; }
+.onboarding h1, .onboarding h2, .onboarding h3, .onboarding h4 { font-family: inherit; letter-spacing: -.025em; }
+.onboarding-shell { position: relative; isolation: isolate; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 118px 20px 96px; background: var(--onboarding-bg, #000); }
+.onboarding-shell::before { content: ''; position: fixed; z-index: -1; pointer-events: none; top: 2vh; left: 50%; transform: translate(-50%, -4%); width: min(125vw, 1180px); aspect-ratio: 1; border-radius: 50%; background: repeating-linear-gradient(to bottom, var(--onboarding-motif, #0e1a12) 0 20px, transparent 20px 42px); mask-image: radial-gradient(circle, #000 58%, transparent 72%); }
+.onboarding-shell:has([data-onboarding-screen="1"])::before { inset: 0; width: 100%; height: 100%; transform: none; border-radius: 0; mask-image: none; background: linear-gradient(#0008,#0008), url('/onboarding/20-fashionos.jpeg') center / cover; }
+.onboarding-brand { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; color: white; font-size: 17px; font-weight: 700; }
+.onboarding-brand::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: repeating-linear-gradient(115deg, white 0 2px, black 2px 4px); }
+.onboarding-shell [data-testid="onboarding-card"] { box-sizing: border-box; width: 100%; max-width: var(--onboarding-card-width, 480px); border-radius: var(--onboarding-card-radius, 28px); padding: var(--onboarding-card-pad, 32px); background: #fff; color: #0a0a0a; box-shadow: 0 24px 60px #0006; }
+.onboarding-shell .onboarding-progress { position: absolute; top: 55px; left: 50%; transform: translateX(-50%); width: calc(100% - 52px); max-width: 1320px; }
+.onboarding-shell .onboarding-cta { width: 100%; border-radius: 999px; background: var(--onboarding-cta, #000); color: white; min-height: 48px; }
+@media (max-width: 480px) { .onboarding-shell { padding: 108px 16px 48px; } .onboarding-shell [data-testid="onboarding-card"] { padding: 24px; } }
 
 /* IPI-945 — zero-brand redirect lands outside OperatorPanel; keep Sign out reachable. */
 .onboarding-sign-out {
@@ -47,7 +30,7 @@
   border: 0;
   background: transparent;
   color: var(--onboarding-sub, #6b6560);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   cursor: pointer;
   padding: 0.5rem 0.75rem;

@@ -448,7 +448,7 @@ function QuestionStep({ step, stepNumber, draft, busy, publicIdentity, headingRe
               Skip for now
             </Button>
           ) : null}
-          <Button type="button" onClick={() => void handleContinue()} disabled={busy} className="ml-auto">
+          <Button type="button" onClick={() => void handleContinue()} disabled={busy} className="onboarding-cta ml-auto">
             {submitting ? "Creating…" : step === "growth-preference" && !restored ? "Create Brand" : "Continue"}
           </Button>
         </div>

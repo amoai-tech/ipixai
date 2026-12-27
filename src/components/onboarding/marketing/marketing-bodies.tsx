@@ -15,11 +15,11 @@ import Image from "next/image";
 
 const photo = (n: number) => `/onboarding/${n}-fashionos.jpeg`;
 
-/** Screen 1 — five-tile proof grid. */
+/** Screen 1 — ten-tile proof grid. */
 export function ProofTilesBody() {
   return (
     <div data-testid="marketing-body-proof-tiles" className="mt-5 grid grid-cols-5 gap-2">
-      {[5, 6, 7, 8, 9].map((n) => (
+      {[5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((n) => (
         <div key={n} className="relative aspect-square overflow-hidden rounded-[var(--radius-md)]">
           <Image src={photo(n)} alt="" fill sizes="80px" className="object-cover" />
         </div>
