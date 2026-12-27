@@ -7,9 +7,11 @@ import { listMembershipOrgIdsFromServerClient, resolveRuntimeTenant } from "@/li
 export async function createBrand(client: SupabaseClient<Database>, userId: string, input: { id: string; name: string; website: string }) {
   const name = input.name.trim();
   const website = input.website.trim();
-  if (!name || name.length > 200 || website.length > 2048 || validateUrl(website) || !isDatabaseUuid(input.id)) {
-    return { ok: false as const, message: "Enter a valid brand name and optional website." };
-  }
+  if (!name || name.length > 200) return { ok: false as const, message: "Enter a brand name of 1–200 characters." };
+  if (website.length > 2048) return { ok: false as const, message: "Website must be at most 2048 characters." };
+  const urlError = validateUrl(website);
+  if (urlError) return { ok: false as const, message: urlError };
+  if (!isDatabaseUuid(input.id)) return { ok: false as const, message: "Invalid request. Reload the form and try again." };
   const tenant = await resolveRuntimeTenant({ listOrgIds: () => listMembershipOrgIdsFromServerClient(client, userId) });
   if (tenant.status !== "ok") return { ok: false as const, message: "Organization access required." };
   const permission = await client.rpc("is_org_editor_or_above", { p_org_id: tenant.orgId });

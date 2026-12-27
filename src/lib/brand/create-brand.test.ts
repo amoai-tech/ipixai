@@ -19,6 +19,17 @@ describe("createBrand", () => {
   it("rejects unsafe URL", async () => {
     const f = fixture(); expect((await createBrand(f.client,user,{...input,website:"javascript:alert(1)"})).ok).toBe(false);
   });
+  it.each([
+    [{ name: "" }, "Enter a brand name of 1–200 characters."],
+    [{ name: "a".repeat(201) }, "Enter a brand name of 1–200 characters."],
+    [{ website: "ftp://example.com" }, "Enter a valid URL starting with http:// or https://"],
+    [{ website: "a".repeat(2049) }, "Website must be at most 2048 characters."],
+    [{ id: "invalid" }, "Invalid request. Reload the form and try again."],
+  ])("returns specific validation error", async (patch, message) => {
+    const f = fixture();
+    expect(await createBrand(f.client,user,{...input,...patch})).toEqual({ok:false,message});
+    expect(f.insert).not.toHaveBeenCalled();
+  });
   it("uses trusted organization and user", async () => {
     const f = fixture(); expect((await createBrand(f.client,user,input)).ok).toBe(true);
     expect(f.insert).toHaveBeenCalledWith({id:input.id,name:input.name,brand_url:null,org_id:org,user_id:user});
