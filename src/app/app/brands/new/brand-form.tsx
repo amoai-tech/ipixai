@@ -2,10 +2,10 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { createBrandAction } from "./actions";
+import type { createBrandAction } from "./actions";
 
-export function BrandForm({ requestId }: { requestId: string }) {
-  const [state, action, pending] = useActionState(createBrandAction, { message: "" });
+export function BrandForm({ requestId, createAction }: { requestId: string; createAction: (previous: { message: string }, form: FormData) => ReturnType<typeof createBrandAction> }) {
+  const [state, action, pending] = useActionState(createAction, { message: "" });
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   return <form action={action} className="grid max-w-lg gap-4">

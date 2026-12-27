@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 const org = "11111111-1111-4111-8111-111111111111";
 const user = "22222222-2222-4222-8222-222222222222";
-const input = { id: "33333333-3333-4333-8333-333333333333", name: "Maaji", website: "" };
+const input = { id: "33333333-3333-4333-8333-333333333333", name: "Maaji", website: "", expectedOrgId: org };
 function fixture(allowed = true, memberships = [org], duplicate = false, match = true) {
   const insert = vi.fn().mockResolvedValue({ error: duplicate ? { code: "23505" } : null });
   const rpc = vi.fn().mockResolvedValue({ data: allowed, error: null });
@@ -34,6 +34,12 @@ describe("createBrand", () => {
     const f = fixture(); expect((await createBrand(f.client,user,input)).ok).toBe(true);
     expect(f.insert).toHaveBeenCalledWith({id:input.id,name:input.name,brand_url:null,org_id:org,user_id:user});
     expect(f.rpc).toHaveBeenCalledWith("is_org_editor_or_above",{p_org_id:org});
+  });
+  it("rejects a stale organization after membership reassignment", async () => {
+    const f = fixture(true, ["44444444-4444-4444-8444-444444444444"]);
+    expect(await createBrand(f.client,user,input)).toEqual({ok:false,message:"Your organization changed. Reopen Create Brand and try again."});
+    expect(f.rpc).not.toHaveBeenCalled();
+    expect(f.insert).not.toHaveBeenCalled();
   });
   it("denies viewer", async () => {
     const f = fixture(false); expect((await createBrand(f.client,user,input)).ok).toBe(false); expect(f.insert).not.toHaveBeenCalled();

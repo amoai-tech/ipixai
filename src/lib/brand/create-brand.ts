@@ -4,7 +4,7 @@ import { validateUrl } from "@/lib/onboarding/validate-url";
 import { isDatabaseUuid } from "@/lib/database-uuid";
 import { listMembershipOrgIdsFromServerClient, resolveRuntimeTenant } from "@/lib/auth/runtime-org";
 
-export async function createBrand(client: SupabaseClient<Database>, userId: string, input: { id: string; name: string; website: string }) {
+export async function createBrand(client: SupabaseClient<Database>, userId: string, input: { id: string; name: string; website: string; expectedOrgId: string }) {
   const name = input.name.trim();
   const website = input.website.trim();
   if (!name || name.length > 200) return { ok: false as const, message: "Enter a brand name of 1–200 characters." };
@@ -14,6 +14,7 @@ export async function createBrand(client: SupabaseClient<Database>, userId: stri
   if (!isDatabaseUuid(input.id)) return { ok: false as const, message: "Invalid request. Reload the form and try again." };
   const tenant = await resolveRuntimeTenant({ listOrgIds: () => listMembershipOrgIdsFromServerClient(client, userId) });
   if (tenant.status !== "ok") return { ok: false as const, message: "Organization access required." };
+  if (tenant.orgId !== input.expectedOrgId) return { ok: false as const, message: "Your organization changed. Reopen Create Brand and try again." };
   const permission = await client.rpc("is_org_editor_or_above", { p_org_id: tenant.orgId });
   if (permission.error || permission.data !== true) return { ok: false as const, message: "Brand creation requires editor or owner access." };
   const row = { id: input.id, name, brand_url: website || null, org_id: tenant.orgId, user_id: userId };
