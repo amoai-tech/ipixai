@@ -1,0 +1,14 @@
+src/mastra/tools/brand-intelligence.ts
+  h_d6ab5cbf015cfa 176-187,308,317-318,331,334
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "deede73f61b5850903cf8f71f3485b56eb3f3e6c",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
