@@ -1,0 +1,14 @@
+src/components/onboarding/onboarding-form.tsx
+  h_d6ab5cbf015cfa 375,379-380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e37d4b9cf3ae67a85300f9e549eb4cad44938ef",
+  "prompts": {},
+  "humans": {
+    "h_d6ab5cbf015cfa": {
+      "author": "amo-tech-ai <it@socialmediaville.ca>"
+    }
+  }
+}
