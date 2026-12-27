@@ -7,7 +7,7 @@ vi.mock('@/lib/brand/get-brand-detail',()=>({loadBrandDetail:m.load}));
 vi.mock('@/components/brand/brand-dna-review-card',()=>({BrandDNAReviewCard:({canDecide,draftHash}:{canDecide:boolean,draftHash:string})=><div>review:{String(canDecide)}:{draftHash}</div>}));
 vi.mock('@/components/brand/invalid-draft-error-state',()=>({InvalidDraftErrorState:()=>null}));
 vi.mock('@/components/brand/start-analysis-button',()=>({StartAnalysisButton:()=> <button>Start analysis</button>}));
-vi.mock('@/components/onboarding/analysis-refresh',()=>({AnalysisRefresh:()=>null}));
+vi.mock('@/components/onboarding/analysis-refresh',()=>({AnalysisRefresh:()=> <button>Refresh status</button>}));
 import Page from '@/app/onboarding/complete/[brandId]/page';
 const id='44444444-4444-4444-4444-444444444444';
 const detail={id,name:'Test brand',orgId:'org-a',brandUrl:'https://example.com',intakeStatus:'draft_ready',draft:{name:'Test brand'},draftHash:'exact-hash',draftScores:[],approvedProfileAt:null};
@@ -21,4 +21,11 @@ describe('completion route authorization',()=>{
  it('fails closed on membership lookup error',async()=>{m.membership.mockResolvedValue({data:{role:'owner'},error:{message:'failure'}});await expect(run()).rejects.toThrow('NOT_FOUND');});
  it('passes exact draft hash and denies viewer decision controls',async()=>{m.membership.mockResolvedValue({data:{role:'viewer'},error:null});expect(renderToStaticMarkup(await run())).toContain('review:false:exact-hash');});
  it('allows owner review of exact draft',async()=>{expect(renderToStaticMarkup(await run())).toContain('review:true:exact-hash');});
+});
+
+describe('completion analysis status',()=>{
+ it.each([['brand_created','https://example.com',true,'Brand DNA analysis has not started'],['brand_created',null,false,'Brand DNA analysis has not started'],['failed','https://example.com',false,'Brand DNA analysis did not complete'],['crawl_running','https://example.com',true,'Building your Brand DNA profile']])('renders correct refresh and heading for %s (%s)',async(intakeStatus,brandUrl,refresh,heading)=>{
+ m.load.mockResolvedValue({status:'found',detail:{...detail,intakeStatus,brandUrl,draft:null,draftHash:null}});
+ const html=renderToStaticMarkup(await run());expect(html).toContain(heading);expect(html.includes('Refresh status')).toBe(refresh);
+ });
 });
