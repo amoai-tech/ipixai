@@ -9,10 +9,11 @@ export async function createBrandAction(expectedOrgId: string, _previous: { mess
   const operator = await getVerifiedOperatorFromCookies();
   const client = await createClient();
   if (!operator || !client) return { message: "Please sign in again." };
-  const id = form.get("requestId"), name = form.get("name"), website = form.get("website");
-  if (typeof id !== "string" || typeof name !== "string" || typeof website !== "string") return { message: "Invalid form." };
-  const result = await createBrand(client, operator.id, { id, name, website, expectedOrgId });
+  const name = form.get("name"), website = form.get("website");
+  if (typeof name !== "string" || typeof website !== "string") return { message: "Invalid form." };
+  const result = await createBrand(client, operator.id, { name, website, expectedOrgId });
   if (!result.ok) return { message: result.message };
   revalidatePath("/app/brands");
+  revalidatePath("/app");
   redirect("/app/brands/" + result.id);
 }
