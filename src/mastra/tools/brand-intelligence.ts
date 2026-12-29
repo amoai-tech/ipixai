@@ -186,17 +186,14 @@ function workflowRecoveryResult(decidedApproved: boolean, detail: string) {
 }
 
 async function reconcileApprovalWorkflow(runId: string, decidedApproved: boolean): Promise<z.infer<typeof ApproveDraftOutputSchema>> {
-  const { getMastra } = await import("@/mastra/runtime");
-  const workflow = getMastra().getWorkflow("brand-intelligence");
-
-  let runState: Awaited<ReturnType<typeof workflow.getWorkflowRunById>>;
+  let workflow;
+  let runState;
   try {
+    const { getMastra } = await import("@/mastra/runtime");
+    workflow = getMastra().getWorkflow("brand-intelligence");
     runState = await workflow.getWorkflowRunById(runId);
-  } catch (stateError) {
-    return workflowRecoveryResult(
-      decidedApproved,
-      stateError instanceof Error ? stateError.message : "could not read workflow state",
-    );
+  } catch {
+    return workflowRecoveryResult(decidedApproved, "could not read workflow state");
   }
 
   if (runState?.status === "suspended") {

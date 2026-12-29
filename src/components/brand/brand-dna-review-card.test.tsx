@@ -34,7 +34,7 @@ vi.mock("@/components/ui/status-chip.module.css", () => ({
   default: new Proxy({}, { get: (_, key) => String(key) }),
 }));
 
-import { BrandDNAReviewCard } from "./brand-dna-review-card";
+import { BrandDNAReviewCard, BrandWorkflowRetry } from "./brand-dna-review-card";
 import type { BrandProfile } from "@/lib/brand/brand-profile-contract";
 
 const DRAFT = {
@@ -130,6 +130,17 @@ describe("BrandDNAReviewCard", () => {
       expect(mocks.decideBrandDraft).toHaveBeenCalledTimes(1);
     });
     expect(mocks.decideBrandDraft).toHaveBeenCalledWith(BRAND_ID, DRAFT_HASH, false);
+  });
+
+  it.each([true, false])("retries only the saved decision after reload (%s)", async (approved) => {
+    mocks.decideBrandDraft.mockResolvedValue({ ok: true, approved, message: "Updated" });
+    render(<BrandWorkflowRetry brandId={BRAND_ID} draftHash={DRAFT_HASH} approved={approved} />);
+    expect(mocks.decideBrandDraft).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry workflow update" }));
+    await screen.findByText("Updated");
+    expect(mocks.decideBrandDraft).toHaveBeenCalledWith(BRAND_ID, DRAFT_HASH, approved);
+    expect(mocks.replace).toHaveBeenCalledTimes(approved ? 1 : 0);
+    expect(mocks.refresh).toHaveBeenCalledTimes(approved ? 0 : 1);
   });
 
   it("displays the exact draftHash it was given, never a recomputed one — no client-side hashing of draft content occurs", async () => {

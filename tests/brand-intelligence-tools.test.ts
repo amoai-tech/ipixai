@@ -532,6 +532,18 @@ describe("approveDraft", () => {
     expect((result as { message: string }).message).toMatch(/try again/);
   });
 
+  it("reports a committed decision as recoverable when workflow initialization throws", async () => {
+    mocks.brandSingle.mockResolvedValue({ data: { ai_profile_draft: DRAFT }, error: null });
+    mocks.rpc.mockResolvedValueOnce({ data: { ok: true, code: "APPROVED" }, error: null });
+    mocks.getWorkflow.mockImplementationOnce(() => { throw new Error("runtime unavailable"); });
+    const result = await approveDraft.execute!(
+      { brandId: BRAND_ID, draftHash: "H1-reviewed", approved: true }, ctx,
+    );
+    expect(result).toMatchObject({ ok: true, approved: true, recoveryRequired: true });
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.resume).not.toHaveBeenCalled();
+  });
+
   it("CRITICAL: recovers an orphaned suspend on retry after approval clears the draft — first resume fails, retry must recover via the durable audit row, not re-call the RPC", async () => {
     // Real SQL behavior (P1 fix): approve_brand_intelligence_draft clears
     // ai_profile_draft = NULL on commit too, exactly like reject — one exact

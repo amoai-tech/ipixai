@@ -92,24 +92,7 @@ function ScoresBlock({ scores }: { scores: BrandDraftScore[] }) {
   );
 }
 
-export function BrandDNAReviewCard({
-  brandId,
-  draft,
-  draftHash,
-  draftScores,
-  canDecide,
-  returnToDashboard = false,
-}: {
-  brandId: string;
-  draft: BrandProfile;
-  draftHash: string;
-  draftScores: BrandDraftScore[];
-  /** Bot finding (Kilo) — the RPC already enforces editor/owner server-side
-   *  (the real authorization boundary); this only hides/disables the
-   *  controls so a viewer isn't shown actions that will fail. */
-  canDecide: boolean;
-  returnToDashboard?: boolean;
-}) {
+function useDraftDecision(brandId: string, draftHash: string, returnToDashboard: boolean) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [banner, setBanner] = useState<{ kind: "error" | "info"; text: string } | null>(null);
@@ -135,6 +118,43 @@ export function BrandDNAReviewCard({
       }
     });
   }
+
+  return { banner, decide, isPending, recoveryDecision };
+}
+
+export function BrandWorkflowRetry({ brandId, draftHash, approved }: {
+  brandId: string;
+  draftHash: string;
+  approved: boolean;
+}) {
+  const { banner, decide, isPending } = useDraftDecision(brandId, draftHash, true);
+  return (
+    <div>
+      <p role="status">{banner?.text ?? "Your decision was saved. The workflow update still needs confirmation."}</p>
+      <Button disabled={isPending} onClick={() => { decide(approved); }}>Retry workflow update</Button>
+    </div>
+  );
+}
+
+export function BrandDNAReviewCard({
+  brandId,
+  draft,
+  draftHash,
+  draftScores,
+  canDecide,
+  returnToDashboard = false,
+}: {
+  brandId: string;
+  draft: BrandProfile;
+  draftHash: string;
+  draftScores: BrandDraftScore[];
+  /** Bot finding (Kilo) — the RPC already enforces editor/owner server-side
+   *  (the real authorization boundary); this only hides/disables the
+   *  controls so a viewer isn't shown actions that will fail. */
+  canDecide: boolean;
+  returnToDashboard?: boolean;
+}) {
+  const { banner, decide, isPending, recoveryDecision } = useDraftDecision(brandId, draftHash, returnToDashboard);
 
   return (
     <Card>
