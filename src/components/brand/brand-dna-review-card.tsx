@@ -92,25 +92,12 @@ function ScoresBlock({ scores }: { scores: BrandDraftScore[] }) {
   );
 }
 
-export function BrandDNAReviewCard({
-  brandId,
-  draft,
-  draftHash,
-  draftScores,
-  canDecide,
-}: {
-  brandId: string;
-  draft: BrandProfile;
-  draftHash: string;
-  draftScores: BrandDraftScore[];
-  /** Bot finding (Kilo) — the RPC already enforces editor/owner server-side
-   *  (the real authorization boundary); this only hides/disables the
-   *  controls so a viewer isn't shown actions that will fail. */
-  canDecide: boolean;
-}) {
+function useDraftDecision(brandId: string, draftHash: string, returnToDashboard: boolean) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [banner, setBanner] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+
+  const [recoveryDecision, setRecoveryDecision] = useState<boolean | null>(null);
 
   function decide(approved: boolean) {
     setBanner(null);
@@ -120,9 +107,54 @@ export function BrandDNAReviewCard({
       // STALE_DRAFT / FORBIDDEN / etc. leave this exact card in place so
       // the operator sees why; a committed decision (ok:true) refreshes
       // so the page re-renders from the now-current durable Brand state.
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        if (result.recoveryRequired && typeof result.approved === "boolean") {
+          setRecoveryDecision(result.approved);
+          return;
+        }
+        setRecoveryDecision(null);
+        if (result.approved === true && returnToDashboard) router.replace("/app");
+        else router.refresh();
+      }
     });
   }
+
+  return { banner, decide, isPending, recoveryDecision };
+}
+
+export function BrandWorkflowRetry({ brandId, draftHash, approved }: {
+  brandId: string;
+  draftHash: string;
+  approved: boolean;
+}) {
+  const { banner, decide, isPending } = useDraftDecision(brandId, draftHash, true);
+  return (
+    <div>
+      <p role="status">{banner?.text ?? "Your decision was saved. The workflow update still needs confirmation."}</p>
+      <Button disabled={isPending} onClick={() => { decide(approved); }}>Retry workflow update</Button>
+    </div>
+  );
+}
+
+export function BrandDNAReviewCard({
+  brandId,
+  draft,
+  draftHash,
+  draftScores,
+  canDecide,
+  returnToDashboard = false,
+}: {
+  brandId: string;
+  draft: BrandProfile;
+  draftHash: string;
+  draftScores: BrandDraftScore[];
+  /** Bot finding (Kilo) — the RPC already enforces editor/owner server-side
+   *  (the real authorization boundary); this only hides/disables the
+   *  controls so a viewer isn't shown actions that will fail. */
+  canDecide: boolean;
+  returnToDashboard?: boolean;
+}) {
+  const { banner, decide, isPending, recoveryDecision } = useDraftDecision(brandId, draftHash, returnToDashboard);
 
   return (
     <Card>
@@ -186,6 +218,9 @@ export function BrandDNAReviewCard({
         <ScoresBlock scores={draftScores} />
       </CardContent>
       <CardFooter className="flex flex-wrap items-center gap-2">
+        {recoveryDecision !== null ? (
+          <Button onClick={() => { decide(recoveryDecision); }} disabled={isPending || !canDecide}>Retry workflow update</Button>
+        ) : <>
         <Button onClick={() => decide(true)} disabled={isPending || !canDecide}>
           {isPending ? "Submitting…" : "Approve"}
         </Button>
@@ -196,6 +231,7 @@ export function BrandDNAReviewCard({
         >
           Reject
         </Button>
+        </>}
         {!canDecide && (
           <p className="text-xs text-[var(--muted-foreground)]">
             Only editors and owners can approve or reject this draft.

@@ -317,7 +317,7 @@ export function OnboardingForm({ userId, restored = false }: { userId: string; r
       const key = getOrCreateOnboardingIdempotencyKey(asOnboardingUserId(userId));
       const created = await materializeOnboarding(supabase, finalDraft, { idempotencyKey: key });
       if (finalDraft.websiteUrl.trim()) await handoffBrandAnalysis(created.brandId);
-      router.replace(`/app/brands/${created.brandId}`);
+      router.replace(restored ? `/onboarding/complete/${created.brandId}` : `/app/brands/${created.brandId}`);
       return;
     } catch (error) {
       try {
@@ -448,7 +448,7 @@ function QuestionStep({ step, stepNumber, draft, busy, publicIdentity, headingRe
               Skip for now
             </Button>
           ) : null}
-          <Button type="button" onClick={() => void handleContinue()} disabled={busy} className="ml-auto">
+          <Button type="button" onClick={() => void handleContinue()} disabled={busy} className="onboarding-cta ml-auto">
             {submitting ? "Creating…" : step === "growth-preference" && !restored ? "Create Brand" : "Continue"}
           </Button>
         </div>

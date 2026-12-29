@@ -15,7 +15,7 @@ import { LAST_SCREEN, PROGRESS_SEGMENTS, segmentPercent } from "@/lib/onboarding
  */
 export function StepIndicator({ screen }: { screen: number }) {
   return (
-    <div className="mx-auto flex w-full max-w-[var(--onboarding-card-width)] items-center gap-3">
+    <div className="onboarding-progress mx-auto flex w-full max-w-[var(--onboarding-card-width)] items-center gap-3">
       <div className="flex flex-1 items-center gap-2" aria-hidden="true">
         {PROGRESS_SEGMENTS.map((segment) => (
           <Progress

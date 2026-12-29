@@ -601,7 +601,7 @@ describe("Restored marketing navigation", () => {
     await screen.findByRole("heading", { name: /Go from clicks/ });
     expect(supabaseMock.rpc).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Create Brand" }));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/app/brands/44444444-4444-4444-4444-444444444444"));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/onboarding/complete/44444444-4444-4444-4444-444444444444"));
     expect(supabaseMock.rpc).toHaveBeenCalledTimes(1);
   });
 

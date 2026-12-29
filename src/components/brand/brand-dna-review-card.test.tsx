@@ -17,6 +17,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 const mocks = vi.hoisted(() => ({
   decideBrandDraft: vi.fn(),
   refresh: vi.fn(),
+  replace: vi.fn(),
 }));
 
 vi.mock("@/app/app/brands/[brandId]/actions", () => ({
@@ -24,7 +25,7 @@ vi.mock("@/app/app/brands/[brandId]/actions", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: mocks.refresh }),
+  useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace }),
 }));
 
 // StatusChip pulls in a CSS Module; PostCSS isn't configured for this test
@@ -33,7 +34,7 @@ vi.mock("@/components/ui/status-chip.module.css", () => ({
   default: new Proxy({}, { get: (_, key) => String(key) }),
 }));
 
-import { BrandDNAReviewCard } from "./brand-dna-review-card";
+import { BrandDNAReviewCard, BrandWorkflowRetry } from "./brand-dna-review-card";
 import type { BrandProfile } from "@/lib/brand/brand-profile-contract";
 
 const DRAFT = {
@@ -58,6 +59,46 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("BrandDNAReviewCard", () => {
+  it("opens dashboard only after successful onboarding approval", async () => {
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: /approve/i }));
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+  it("does not navigate after failed onboarding approval", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:false, message:"Approval failed"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await screen.findByText("Approval failed");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+  it("refreshes instead of navigating when approval recovers a recorded rejection", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:true, approved:false, message:"Rejected"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await vi.waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+  it("preserves recovery status and retries the recorded decision before navigating", async () => {
+    mocks.decideBrandDraft.mockResolvedValueOnce({ok:true, approved:true, recoveryRequired:true, message:"Workflow needs retry"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", {name:/approve/i}));
+    await screen.findByText("Workflow needs retry");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name:/retry workflow update/i}));
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
+    expect(mocks.decideBrandDraft).toHaveBeenLastCalledWith(BRAND_ID,DRAFT_HASH,true);
+  });
+  it("keeps onboarding rejection on the current page", async () => {
+    mocks.decideBrandDraft.mockResolvedValue({ok:true, approved:false, message:"Rejected"});
+    render(<BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide returnToDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: /reject/i }));
+    await vi.waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
   it("CRITICAL: renders no Regenerate/start-analysis action — the workflow's claim guard rejects a new run while intake_status='draft_ready' (the status this card is shown for), so a one-click regenerate here would always silently fail", () => {
     render(
       <BrandDNAReviewCard brandId={BRAND_ID} draft={DRAFT} draftHash={DRAFT_HASH} draftScores={[]} canDecide />,
@@ -89,6 +130,17 @@ describe("BrandDNAReviewCard", () => {
       expect(mocks.decideBrandDraft).toHaveBeenCalledTimes(1);
     });
     expect(mocks.decideBrandDraft).toHaveBeenCalledWith(BRAND_ID, DRAFT_HASH, false);
+  });
+
+  it.each([true, false])("retries only the saved decision after reload (%s)", async (approved) => {
+    mocks.decideBrandDraft.mockResolvedValue({ ok: true, approved, message: "Updated" });
+    render(<BrandWorkflowRetry brandId={BRAND_ID} draftHash={DRAFT_HASH} approved={approved} />);
+    expect(mocks.decideBrandDraft).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry workflow update" }));
+    await screen.findByText("Updated");
+    expect(mocks.decideBrandDraft).toHaveBeenCalledWith(BRAND_ID, DRAFT_HASH, approved);
+    expect(mocks.replace).toHaveBeenCalledTimes(approved ? 1 : 0);
+    expect(mocks.refresh).toHaveBeenCalledTimes(approved ? 0 : 1);
   });
 
   it("displays the exact draftHash it was given, never a recomputed one — no client-side hashing of draft content occurs", async () => {

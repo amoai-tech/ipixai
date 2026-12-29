@@ -93,7 +93,7 @@ function NoAnalysisState({ detail }: { detail: BrandDetail }) {
         <CardDescription>
           {detail.brandUrl
             ? "Start an analysis to generate an evidence-backed Brand DNA draft for review."
-            : "Add a website URL to this brand before starting an analysis."}
+            : "A website is required for analysis. Website editing is not available here."}
         </CardDescription>
       </CardHeader>
       {detail.brandUrl && (

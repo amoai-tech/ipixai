@@ -169,8 +169,56 @@ export const ApproveDraftInputSchema = z.object({
 export const ApproveDraftOutputSchema = z.object({
   ok: z.boolean(),
   approved: z.boolean(),
+  recoveryRequired: z.boolean().optional(),
   message: z.string(),
 });
+
+function workflowRecoveryResult(decidedApproved: boolean, detail: string) {
+  return {
+      ok: true,
+      recoveryRequired: true,
+      approved: decidedApproved,
+      message:
+        (decidedApproved ? "Draft approved" : "Draft rejected") +
+        ", but the workflow did not finish updating — try again in a moment " +
+        `(${detail}).`,
+  };
+}
+
+async function reconcileApprovalWorkflow(runId: string, decidedApproved: boolean): Promise<z.infer<typeof ApproveDraftOutputSchema>> {
+  let workflow;
+  let runState;
+  try {
+    const { getMastra } = await import("@/mastra/runtime");
+    workflow = getMastra().getWorkflow("brand-intelligence");
+    runState = await workflow.getWorkflowRunById(runId);
+  } catch {
+    return workflowRecoveryResult(decidedApproved, "could not read workflow state");
+  }
+
+  if (runState?.status === "suspended") {
+    try {
+      const run = await workflow.createRun({ runId });
+      const resumeResult = await run.resume({
+        resumeData: { approved: decidedApproved },
+        step: "saveDraftAndWait",
+      });
+      if (resumeResult.status !== "success") {
+        return workflowRecoveryResult(decidedApproved, resumeResult.status);
+      }
+    } catch (resumeError) {
+      return workflowRecoveryResult(decidedApproved, resumeError instanceof Error ? resumeError.message : "resume failed");
+    }
+  }
+
+  return {
+    ok: true,
+    approved: decidedApproved,
+    message: decidedApproved
+      ? "Draft approved. Brand profile will update shortly."
+      : "Draft rejected. You can trigger a new analysis when ready.",
+  };
+}
 
 export const approveDraft = createTool({
   id: "approveDraft",
@@ -183,7 +231,7 @@ export const approveDraft = createTool({
   execute: async (
     inputData,
     { requestContext },
-  ): Promise<{ ok: boolean; approved: boolean; message: string }> => {
+  ): Promise<{ ok: boolean; approved: boolean; message: string; recoveryRequired?: boolean }> => {
     const { brandId, draftHash, approved } = inputData;
     const accessToken = requireAccessToken(requestContext);
     const config = requireSupabaseConfig();
@@ -292,49 +340,9 @@ export const approveDraft = createTool({
     //     advanced past saveDraftAndWait (or never will), so there's nothing
     //     to resume. The DB decision from the RPC is the durable truth either
     //     way.
-    const notFinished = (detail: string) => ({
-      ok: true,
-      approved: decidedApproved,
-      message:
-        (decidedApproved ? "Draft approved" : "Draft rejected") +
-        ", but the workflow did not finish updating — try again in a moment " +
-        `(${detail}).`,
-    });
 
-    const { getMastra } = await import("@/mastra/runtime");
-    const workflow = getMastra().getWorkflow("brand-intelligence");
 
-    let runState: Awaited<ReturnType<typeof workflow.getWorkflowRunById>>;
-    try {
-      runState = await workflow.getWorkflowRunById(runId);
-    } catch (stateError) {
-      return notFinished(
-        stateError instanceof Error ? stateError.message : "could not read workflow state",
-      );
-    }
-
-    if (runState?.status === "suspended") {
-      try {
-        const run = await workflow.createRun({ runId });
-        const resumeResult = await run.resume({
-          resumeData: { approved: decidedApproved },
-          step: "saveDraftAndWait",
-        });
-        if (resumeResult.status !== "success") {
-          return notFinished(resumeResult.status);
-        }
-      } catch (resumeError) {
-        return notFinished(resumeError instanceof Error ? resumeError.message : "resume failed");
-      }
-    }
-
-    return {
-      ok: true,
-      approved: decidedApproved,
-      message: decidedApproved
-        ? "Draft approved. Brand profile will update shortly."
-        : "Draft rejected. You can trigger a new analysis when ready.",
-    };
+    return reconcileApprovalWorkflow(runId, decidedApproved);
   },
 });
 

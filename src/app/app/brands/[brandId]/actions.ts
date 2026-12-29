@@ -21,7 +21,7 @@ import { approveDraft, startBrandAnalysis } from "@/mastra/tools/brand-intellige
  * to this Server Action's request too.
  */
 
-type ActionResult = { ok: boolean; message: string };
+type ActionResult = { ok: boolean; message: string; approved?: boolean; recoveryRequired?: boolean };
 
 // The installed Mastra Tool.execute signature is (inputData, context); see
 // tests/brand-intelligence-tools.test.ts for the same cast against the

@@ -32,9 +32,10 @@ export default async function OnboardingPage() {
     }
   }
   return (
-    <div className="onboarding flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--onboarding-bg)] p-4 sm:p-8">
+    <div className="onboarding onboarding-shell">
+      <div className="onboarding-brand">FashionOS</div>
       <OnboardingForm restored userId={operator.id} />
-      <SignOutForm />
+      <SignOutForm className="onboarding-sign-out" />
     </div>
   );
 }

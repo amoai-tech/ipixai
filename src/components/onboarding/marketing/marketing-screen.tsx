@@ -64,7 +64,7 @@ const MARKETING_CONTENT = new Map<number, MarketingContent>([
   }],
 ]);
 
-export function MarketingScreen({ screen }: { screen: number }) {
+export function MarketingScreen({ screen, children }: { screen: number; children?: ReactNode }) {
   const content = MARKETING_CONTENT.get(screen);
   if (!content) return null;
 
@@ -79,6 +79,7 @@ export function MarketingScreen({ screen }: { screen: number }) {
         </p>
       ) : null}
       {content.body}
+      {children}
     </OnboardingCard>
   );
 }
